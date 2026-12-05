@@ -1,6 +1,123 @@
-test_that("redoc ui works", {
+test_that("redoc_path() and redoc_index() point to bundled Redoc 3.x assets", {
+  dist_dir <- redoc_path()
+  expect_true(dir.exists(dist_dir))
+  expect_true(file.exists(file.path(dist_dir, "redoc.standalone.js")))
+  expect_true(file.exists(file.path(dist_dir, "package.json")))
+
+  idx <- redoc_index()
+  expect_identical(idx, file.path(dist_dir, "index.html"))
+  expect_true(file.exists(idx))
+
+  html <- paste0(readLines(idx), collapse = "\n")
+  expect_match(html, '<script type="module">', fixed = TRUE)
+  expect_match(html, "import { init } from './redoc.standalone.js';", fixed = TRUE)
+  expect_match(
+    html,
+    "init('https://redocly.github.io/redoc/openapi.yaml', {},",
+    fixed = TRUE
+  )
+  expect_false(grepl("Redoc.init", html, fixed = TRUE))
+  expect_false(grepl("fonts.css", html, fixed = TRUE))
+})
+
+test_that("redoc_spec() preserves default spec URL and empty JS options object", {
+  html <- redoc_spec()
+  expect_type(html, "character")
+  expect_length(html, 1L)
+  expect_match(
+    html,
+    "init('https://redocly.github.io/redoc/openapi.yaml', {},",
+    fixed = TRUE
+  )
+  expect_false(grepl(", \\[\\],", html))
+})
+
+test_that("redoc_spec() substitutes spec_url and Redoc 3.x options accurately", {
+  html <- redoc_spec(
+    "https://example.com/openapi.yaml",
+    scrollYOffset = 250,
+    hideDownloadButtons = TRUE,
+    disableTelemetry = TRUE,
+    layout = "stacked",
+    navigation = list(actions = list(hide = TRUE)),
+    downloadUrls = list(list(
+      title = "Spec",
+      url = "https://example.com/openapi.yaml?a=1&b=2"
+    ))
+  )
+
+  expect_match(html, "init('https://example.com/openapi.yaml', ", fixed = TRUE)
+  expect_match(html, '"scrollYOffset":250', fixed = TRUE)
+  expect_match(html, '"hideDownloadButtons":true', fixed = TRUE)
+  expect_match(html, '"disableTelemetry":true', fixed = TRUE)
+  expect_match(html, '"layout":"stacked"', fixed = TRUE)
+  expect_match(html, '"navigation":{"actions":{"hide":true}}', fixed = TRUE)
+  # Ensure '&' in option values is not corrupted by sub() backreference expansion
+  expect_match(
+    html,
+    '"url":"https://example.com/openapi.yaml?a=1&b=2"',
+    fixed = TRUE
+  )
+  expect_false(grepl("https://redocly.github.io/redoc/openapi.yaml", html, fixed = TRUE))
+})
+
+test_that("plumber integration contract preserves single-quote JS injection", {
+  docs <- plumber_docs()
+  expect_identical(docs$name, "redoc")
+  expect_identical(docs$static(), redoc_path())
+
+  html_default <- docs$index()
+  expect_match(
+    html_default,
+    "init('' + window.location.origin + window.location.pathname.replace(/(__docs__\\/|__docs__\\/index.html)$/, '') + 'openapi.json' + '', {},",
+    fixed = TRUE
+  )
+
+  html_opts <- docs$index(hideDownloadButtons = TRUE, scrollYOffset = 80)
+  expect_match(
+    html_opts,
+    "init('' + window.location.origin + window.location.pathname.replace(/(__docs__\\/|__docs__\\/index.html)$/, '') + 'openapi.json' + '', {\"hideDownloadButtons\":true,\"scrollYOffset\":80},",
+    fixed = TRUE
+  )
+})
+
+test_that("plumber registers redoc docs when plumber is installed", {
+  skip_if_not_installed("plumber")
+  expect_true("redoc" %in% plumber::registered_docs())
+})
+
+test_that("routr and plumber2 openapi_route() call patterns work", {
+  # Mirrors routr::openapi_route() for default root = "__docs__"
+  rel_spec <- '(new URL("../openapi.json", window.location.origin + window.location.pathname)).toString()'
+  html <- redoc_spec(paste0("' + ", rel_spec, " + '"))
+  expect_match(
+    html,
+    paste0("init('' + ", rel_spec, " + '', {},"),
+    fixed = TRUE
+  )
+
+  # Mirrors routr::openapi_route() with nested root = "/api/v1/docs" and options
+  rel_spec_nested <- '(new URL("../../../openapi.yaml", window.location.origin + window.location.pathname)).toString()'
+  html_nested <- redoc_spec(
+    paste0("' + ", rel_spec_nested, " + '"),
+    hideDownloadButtons = TRUE,
+    disableTelemetry = TRUE
+  )
+  expect_match(
+    html_nested,
+    paste0(
+      "init('' + ",
+      rel_spec_nested,
+      ' + \'\', {"hideDownloadButtons":true,"disableTelemetry":true},'
+    ),
+    fixed = TRUE
+  )
+})
+
+test_that("redoc ui manual smoke test with plumber", {
   skip("Manual test")
-  pr <- pr()
-  pr <- pr_set_docs(pr, "redoc")
-  pr_run(pr, port = 8004, host = "0.0.0.0")
+  skip_if_not_installed("plumber")
+  pr <- plumber::pr()
+  pr <- plumber::pr_set_docs(pr, "redoc")
+  plumber::pr_run(pr, port = 8004, host = "0.0.0.0")
 })

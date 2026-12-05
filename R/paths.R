@@ -21,14 +21,17 @@ redoc_path <- function() {
 
 #' Path to Redoc Index
 #'
-#' Retrieves the path to the redoc index file.
+#' Retrieves the path to the redoc index file. Note that Redoc 3.x uses an ES
+#' module (\code{<script type="module">}), so modern browsers require serving
+#' the directory from \code{\link{redoc_path}()} over HTTP (e.g., via
+#' \code{plumber}, \code{routr}, or \code{httpuv}) rather than opening the file
+#' directly via \code{file://}.
 #'
 #' @examples
 #' \dontrun{
 #' if (interactive()) {
-#'   browseURL(redoc_index())
-#' } else {
-#'   print(paste("You can use redoc under: ", redoc_index()))
+#'   print(paste("You can serve redoc from: ", redoc_path()))
+#'   print(paste("Index file: ", redoc_index()))
 #' }
 #' }
 #' @export
@@ -44,15 +47,15 @@ redoc_index <- function() {
 #'
 #' @param spec_url Url to an OpenAPI specification
 #' @param ... Additional options for Redoc. See
-#' \url{https://github.com/Redocly/redoc#redoc-options-object}
+#' \url{https://redocly.com/docs/redoc/v3.x/config}
 #' @return large string containing the contents of \code{\link{redoc_index}()} with
 #'   the appropriate specification path changed to the \code{spec_url} value.
 #' @examples
 #' \dontrun{
 #' if (interactive()) {
-#'   redoc_spec("https://docs.docker.com/engine/api/v1.38.yaml",
+#'   redoc_spec("https://redocly.github.io/redoc/openapi.yaml",
 #'              scrollYOffset = 250,
-#'              disableSearch = TRUE)
+#'              hideDownloadButtons = TRUE)
 #' }
 #' }
 #' @export
@@ -64,7 +67,14 @@ redoc_spec <- function(spec_url = "https://redocly.github.io/redoc/openapi.yaml"
   index_file <- redoc_index()
   index_txt <- paste0(readLines(index_file), collapse = "\n")
   index_txt <- sub("https://redocly\\.github\\.io/redoc/openapi\\.yaml", spec_url, index_txt)
-  index_txt <- sub("\\{\\}", jsonlite::toJSON(redoc_options, auto_unbox = TRUE), index_txt)
+  if (length(redoc_options) > 0L) {
+    index_txt <- sub(
+      "{}",
+      jsonlite::toJSON(redoc_options, auto_unbox = TRUE),
+      index_txt,
+      fixed = TRUE
+    )
+  }
   index_txt
 }
 

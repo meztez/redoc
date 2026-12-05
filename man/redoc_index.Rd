@@ -7,14 +7,17 @@
 redoc_index()
 }
 \description{
-Retrieves the path to the redoc index file.
+Retrieves the path to the redoc index file. Note that Redoc 3.x uses an ES
+module (\code{<script type="module">}), so modern browsers require serving
+the directory from \code{\link{redoc_path}()} over HTTP (e.g., via
+\code{plumber}, \code{routr}, or \code{httpuv}) rather than opening the file
+directly via \code{file://}.
 }
 \examples{
 \dontrun{
 if (interactive()) {
-  browseURL(redoc_index())
-} else {
-  print(paste("You can use redoc under: ", redoc_index()))
+  print(paste("You can serve redoc from: ", redoc_path()))
+  print(paste("Index file: ", redoc_index()))
 }
 }
 }

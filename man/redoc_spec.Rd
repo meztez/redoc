@@ -10,7 +10,7 @@ redoc_spec(spec_url = "https://redocly.github.io/redoc/openapi.yaml", ...)
 \item{spec_url}{Url to an OpenAPI specification}
 
 \item{...}{Additional options for Redoc. See
-\url{https://github.com/Redocly/redoc#redoc-options-object}}
+\url{https://redocly.com/docs/redoc/v3.x/config}}
 }
 \value{
 large string containing the contents of \code{\link{redoc_index}()} with
@@ -23,9 +23,9 @@ provided OpenAPI Specification URL.
 \examples{
 \dontrun{
 if (interactive()) {
-  redoc_spec("https://docs.docker.com/engine/api/v1.38.yaml",
+  redoc_spec("https://redocly.github.io/redoc/openapi.yaml",
              scrollYOffset = 250,
-             disableSearch = TRUE)
+             hideDownloadButtons = TRUE)
 }
 }
 }
