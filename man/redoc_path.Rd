@@ -11,8 +11,13 @@ Retrieves the path to redoc resources.
 }
 \examples{
 \dontrun{
-if (interactive()) {
-  browseURL(redoc_path())
+if (interactive() && requireNamespace("httpuv", quietly = TRUE)) {
+  srv <- httpuv::startServer(
+    "127.0.0.1", 8080,
+    list(staticPaths = list("/" = redoc_path()))
+  )
+  browseURL("http://127.0.0.1:8080/")
+  # When done: httpuv::stopServer(srv)
 } else {
   print(paste("You can explore redoc resources under: ", redoc_path()))
 }

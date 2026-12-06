@@ -1,11 +1,10 @@
 <!DOCTYPE html>
-  <html>
+<html>
   <head>
-  <title>ReDoc</title>
-  <!-- needed for adaptive design -->
-  <meta charset="utf-8"/>
+    <title>Redoc</title>
+    <!-- needed for adaptive design -->
+    <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1">
-      <link href="./fonts.css" rel="stylesheet">
     <style>
       body {
         margin: 0;
@@ -15,10 +14,11 @@
   </head>
   <body>
     <redoc id="redoc-container"></redoc>
-    <script src="./redoc.standalone.js"> </script>
-    <script>
-      Redoc.init('https://redocly.github.io/redoc/openapi.yaml', {},
-      document.getElementById('redoc-container'))
+    <script type="module">
+      import { init } from './redoc.standalone.js';
+      init('https://redocly.github.io/redoc/openapi.yaml',
+        Object.assign({ disableTelemetry: true }, {}),
+        document.getElementById('redoc-container'));
     </script>
   </body>
 </html>

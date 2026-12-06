@@ -1,4 +1,4 @@
-Copyright (c) 2022, Bruno Tremblay and Rebilly, Inc
+Copyright (c) 2026, Bruno Tremblay, Rebilly, Inc., and Redocly Inc.
 
 Permission is hereby granted, free of charge, to any person obtaining
 a copy of this software and associated documentation files (the
