@@ -13,11 +13,11 @@ test_that("redoc_path() and redoc_index() point to bundled Redoc 3.x assets", {
   html <- paste0(readLines(idx), collapse = "\n")
   expect_match(html, '<script type="module">', fixed = TRUE)
   expect_match(html, "import { init } from './redoc.standalone.js';", fixed = TRUE)
-  expect_match(
-    html,
-    "init('https://redocly.github.io/redoc/openapi.yaml',\n        Object.assign({ disableTelemetry: true }, {}),",
-    fixed = TRUE
+  expected_default_init <- paste0(
+    "init('https://redocly.github.io/redoc/openapi.yaml',\n",
+    "        Object.assign({ disableTelemetry: true }, {}),"
   )
+  expect_match(html, expected_default_init, fixed = TRUE)
   expect_false(grepl("Redoc.init", html, fixed = TRUE))
   expect_false(grepl("fonts.css", html, fixed = TRUE))
 })
@@ -26,11 +26,11 @@ test_that("redoc_spec() preserves default spec URL, telemetry opt-out, and empty
   html <- redoc_spec()
   expect_type(html, "character")
   expect_length(html, 1L)
-  expect_match(
-    html,
-    "init('https://redocly.github.io/redoc/openapi.yaml',\n        Object.assign({ disableTelemetry: true }, {}),",
-    fixed = TRUE
+  expected_default_init <- paste0(
+    "init('https://redocly.github.io/redoc/openapi.yaml',\n",
+    "        Object.assign({ disableTelemetry: true }, {}),"
   )
+  expect_match(html, expected_default_init, fixed = TRUE)
   expect_false(grepl("Object.assign\\(\\{ disableTelemetry: true \\}, \\[\\]\\)", html))
 })
 
@@ -75,17 +75,31 @@ test_that("plumber integration contract preserves single-quote JS injection", {
   expect_identical(docs$name, "redoc")
   expect_identical(docs$static(), redoc_path())
 
+  plumber_spec_expr <- paste0(
+    "'' + window.location.origin + ",
+    "window.location.pathname.replace(",
+    "/(__docs__\\/|__docs__\\/index.html)$/, '') + ",
+    "'openapi.json' + ''"
+  )
+
   html_default <- docs$index()
   expect_match(
     html_default,
-    "init('' + window.location.origin + window.location.pathname.replace(/(__docs__\\/|__docs__\\/index.html)$/, '') + 'openapi.json' + '',\n        Object.assign({ disableTelemetry: true }, {}),",
+    paste0(
+      "init(", plumber_spec_expr, ",\n",
+      "        Object.assign({ disableTelemetry: true }, {}),"
+    ),
     fixed = TRUE
   )
 
   html_opts <- docs$index(hideDownloadButtons = TRUE, scrollYOffset = 80)
   expect_match(
     html_opts,
-    "init('' + window.location.origin + window.location.pathname.replace(/(__docs__\\/|__docs__\\/index.html)$/, '') + 'openapi.json' + '',\n        Object.assign({ disableTelemetry: true }, {\"hideDownloadButtons\":true,\"scrollYOffset\":80}),",
+    paste0(
+      "init(", plumber_spec_expr, ",\n",
+      "        Object.assign({ disableTelemetry: true }, ",
+      '{"hideDownloadButtons":true,"scrollYOffset":80}),'
+    ),
     fixed = TRUE
   )
 })
@@ -97,7 +111,10 @@ test_that("plumber registers redoc docs when plumber is installed", {
 
 test_that("routr and plumber2 openapi_route() call patterns work", {
   # Mirrors routr::openapi_route() for default root = "__docs__"
-  rel_spec <- '(new URL("../openapi.json", window.location.origin + window.location.pathname)).toString()'
+  rel_spec <- paste0(
+    '(new URL("../openapi.json", ',
+    "window.location.origin + window.location.pathname)).toString()"
+  )
   html <- redoc_spec(paste0("' + ", rel_spec, " + '"))
   expect_match(
     html,
@@ -110,7 +127,10 @@ test_that("routr and plumber2 openapi_route() call patterns work", {
   )
 
   # Mirrors routr::openapi_route() with nested root = "/api/v1/docs" and options
-  rel_spec_nested <- '(new URL("../../../openapi.yaml", window.location.origin + window.location.pathname)).toString()'
+  rel_spec_nested <- paste0(
+    '(new URL("../../../openapi.yaml", ',
+    "window.location.origin + window.location.pathname)).toString()"
+  )
   html_nested <- redoc_spec(
     paste0("' + ", rel_spec_nested, " + '"),
     hideDownloadButtons = TRUE,
@@ -121,7 +141,9 @@ test_that("routr and plumber2 openapi_route() call patterns work", {
     paste0(
       "init('' + ",
       rel_spec_nested,
-      ' + \'\',\n        Object.assign({ disableTelemetry: true }, {"hideDownloadButtons":true,"layout":"stacked"}),'
+      " + '',\n",
+      "        Object.assign({ disableTelemetry: true }, ",
+      '{"hideDownloadButtons":true,"layout":"stacked"}),'
     ),
     fixed = TRUE
   )

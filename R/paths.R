@@ -97,7 +97,12 @@ plumber_docs <- function() {
     name = "redoc",
     index = function(...) {
       redoc::redoc_spec(
-        spec_url = "\' + window.location.origin + window.location.pathname.replace(/\\(__docs__\\\\/|__docs__\\\\/index.html\\)$/, '') + 'openapi.json' + \'",
+        spec_url = paste0(
+          "\' + window.location.origin + ",
+          "window.location.pathname.replace(",
+          "/\\(__docs__\\\\/|__docs__\\\\/index.html\\)$/, '') + ",
+          "'openapi.json' + \'"
+        ),
         ...
       )
     },

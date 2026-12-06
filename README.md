@@ -6,8 +6,8 @@ Generates `Redoc` documentation from an OAS Compliant API
 [![CRAN\_Status\_Badge](https://www.r-pkg.org/badges/version/redoc)](https://cran.r-project.org/package=redoc)
 [![R build
 status](https://github.com/meztez/redoc/workflows/R-CMD-check/badge.svg)](https://github.com/meztez/redoc/actions)
-[![RStudio
-community](https://img.shields.io/badge/community-plumber-blue?style=social&logo=rstudio&logoColor=75AADB)](https://community.rstudio.com/tag/plumber)
+[![Posit
+community](https://img.shields.io/badge/community-plumber-blue?style=social&logo=rstudio&logoColor=75AADB)](https://forum.posit.co/tag/plumber/86)
 <!-- badges: end -->
 
 `redoc` is a collection of `HTML` and `JavaScript` assets that generate
