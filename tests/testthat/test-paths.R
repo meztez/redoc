@@ -3,6 +3,8 @@ test_that("redoc_path() and redoc_index() point to bundled Redoc 3.x assets", {
   expect_true(dir.exists(dist_dir))
   expect_true(file.exists(file.path(dist_dir, "redoc.standalone.js")))
   expect_true(file.exists(file.path(dist_dir, "package.json")))
+  expect_false(file.exists(file.path(dist_dir, "fonts.css")))
+  expect_false(dir.exists(file.path(dist_dir, "s")))
 
   idx <- redoc_index()
   expect_identical(idx, file.path(dist_dir, "index.html"))
@@ -13,23 +15,23 @@ test_that("redoc_path() and redoc_index() point to bundled Redoc 3.x assets", {
   expect_match(html, "import { init } from './redoc.standalone.js';", fixed = TRUE)
   expect_match(
     html,
-    "init('https://redocly.github.io/redoc/openapi.yaml', {},",
+    "init('https://redocly.github.io/redoc/openapi.yaml',\n        Object.assign({ disableTelemetry: true }, {}),",
     fixed = TRUE
   )
   expect_false(grepl("Redoc.init", html, fixed = TRUE))
   expect_false(grepl("fonts.css", html, fixed = TRUE))
 })
 
-test_that("redoc_spec() preserves default spec URL and empty JS options object", {
+test_that("redoc_spec() preserves default spec URL, telemetry opt-out, and empty options object", {
   html <- redoc_spec()
   expect_type(html, "character")
   expect_length(html, 1L)
   expect_match(
     html,
-    "init('https://redocly.github.io/redoc/openapi.yaml', {},",
+    "init('https://redocly.github.io/redoc/openapi.yaml',\n        Object.assign({ disableTelemetry: true }, {}),",
     fixed = TRUE
   )
-  expect_false(grepl(", \\[\\],", html))
+  expect_false(grepl("Object.assign\\(\\{ disableTelemetry: true \\}, \\[\\]\\)", html))
 })
 
 test_that("redoc_spec() substitutes spec_url and Redoc 3.x options accurately", {
@@ -37,7 +39,6 @@ test_that("redoc_spec() substitutes spec_url and Redoc 3.x options accurately", 
     "https://example.com/openapi.yaml",
     scrollYOffset = 250,
     hideDownloadButtons = TRUE,
-    disableTelemetry = TRUE,
     layout = "stacked",
     navigation = list(actions = list(hide = TRUE)),
     downloadUrls = list(list(
@@ -46,10 +47,10 @@ test_that("redoc_spec() substitutes spec_url and Redoc 3.x options accurately", 
     ))
   )
 
-  expect_match(html, "init('https://example.com/openapi.yaml', ", fixed = TRUE)
+  expect_match(html, "init('https://example.com/openapi.yaml',", fixed = TRUE)
+  expect_match(html, "Object.assign({ disableTelemetry: true }, {", fixed = TRUE)
   expect_match(html, '"scrollYOffset":250', fixed = TRUE)
   expect_match(html, '"hideDownloadButtons":true', fixed = TRUE)
-  expect_match(html, '"disableTelemetry":true', fixed = TRUE)
   expect_match(html, '"layout":"stacked"', fixed = TRUE)
   expect_match(html, '"navigation":{"actions":{"hide":true}}', fixed = TRUE)
   # Ensure '&' in option values is not corrupted by sub() backreference expansion
@@ -59,6 +60,14 @@ test_that("redoc_spec() substitutes spec_url and Redoc 3.x options accurately", 
     fixed = TRUE
   )
   expect_false(grepl("https://redocly.github.io/redoc/openapi.yaml", html, fixed = TRUE))
+
+  # Users can explicitly opt back into telemetry
+  html_opt_in <- redoc_spec("https://example.com/openapi.yaml", disableTelemetry = FALSE)
+  expect_match(
+    html_opt_in,
+    'Object.assign({ disableTelemetry: true }, {"disableTelemetry":false})',
+    fixed = TRUE
+  )
 })
 
 test_that("plumber integration contract preserves single-quote JS injection", {
@@ -69,14 +78,14 @@ test_that("plumber integration contract preserves single-quote JS injection", {
   html_default <- docs$index()
   expect_match(
     html_default,
-    "init('' + window.location.origin + window.location.pathname.replace(/(__docs__\\/|__docs__\\/index.html)$/, '') + 'openapi.json' + '', {},",
+    "init('' + window.location.origin + window.location.pathname.replace(/(__docs__\\/|__docs__\\/index.html)$/, '') + 'openapi.json' + '',\n        Object.assign({ disableTelemetry: true }, {}),",
     fixed = TRUE
   )
 
   html_opts <- docs$index(hideDownloadButtons = TRUE, scrollYOffset = 80)
   expect_match(
     html_opts,
-    "init('' + window.location.origin + window.location.pathname.replace(/(__docs__\\/|__docs__\\/index.html)$/, '') + 'openapi.json' + '', {\"hideDownloadButtons\":true,\"scrollYOffset\":80},",
+    "init('' + window.location.origin + window.location.pathname.replace(/(__docs__\\/|__docs__\\/index.html)$/, '') + 'openapi.json' + '',\n        Object.assign({ disableTelemetry: true }, {\"hideDownloadButtons\":true,\"scrollYOffset\":80}),",
     fixed = TRUE
   )
 })
@@ -92,7 +101,11 @@ test_that("routr and plumber2 openapi_route() call patterns work", {
   html <- redoc_spec(paste0("' + ", rel_spec, " + '"))
   expect_match(
     html,
-    paste0("init('' + ", rel_spec, " + '', {},"),
+    paste0(
+      "init('' + ",
+      rel_spec,
+      " + '',\n        Object.assign({ disableTelemetry: true }, {}),"
+    ),
     fixed = TRUE
   )
 
@@ -101,14 +114,14 @@ test_that("routr and plumber2 openapi_route() call patterns work", {
   html_nested <- redoc_spec(
     paste0("' + ", rel_spec_nested, " + '"),
     hideDownloadButtons = TRUE,
-    disableTelemetry = TRUE
+    layout = "stacked"
   )
   expect_match(
     html_nested,
     paste0(
       "init('' + ",
       rel_spec_nested,
-      ' + \'\', {"hideDownloadButtons":true,"disableTelemetry":true},'
+      ' + \'\',\n        Object.assign({ disableTelemetry: true }, {"hideDownloadButtons":true,"layout":"stacked"}),'
     ),
     fixed = TRUE
   )

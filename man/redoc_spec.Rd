@@ -9,8 +9,9 @@ redoc_spec(spec_url = "https://redocly.github.io/redoc/openapi.yaml", ...)
 \arguments{
 \item{spec_url}{Url to an OpenAPI specification}
 
-\item{...}{Additional options for Redoc. See
-\url{https://redocly.com/docs/redoc/v3.x/config}}
+\item{...}{Additional options for Redoc. Anonymous telemetry is disabled by
+default (\code{disableTelemetry = TRUE}); pass \code{disableTelemetry = FALSE}
+to opt in. See \url{https://redocly.com/docs/redoc/v3.x/config}}
 }
 \value{
 large string containing the contents of \code{\link{redoc_index}()} with

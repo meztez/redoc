@@ -16,7 +16,8 @@
     <redoc id="redoc-container"></redoc>
     <script type="module">
       import { init } from './redoc.standalone.js';
-      init('https://redocly.github.io/redoc/openapi.yaml', {},
+      init('https://redocly.github.io/redoc/openapi.yaml',
+        Object.assign({ disableTelemetry: true }, {}),
         document.getElementById('redoc-container'));
     </script>
   </body>

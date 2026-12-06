@@ -6,7 +6,7 @@
 \alias{redoc-package}
 \title{redoc: Generates Redoc documentation from an OpenAPI Specification}
 \description{
-Redoc is a collection of HTML, JavaScript, CSS and fonts assets
+Redoc is a collection of HTML and JavaScript assets
 that generate Redoc documentation from an OpenAPI Specification.
 }
 \details{
