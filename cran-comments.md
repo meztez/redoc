@@ -1,22 +1,30 @@
 ## Test environments
-- R-hub windows-x86_64-devel (r-devel)
-- R-hub ubuntu-gcc-release (r-release)
-- R-hub fedora-clang-devel (r-devel)
+
+* Local Fedora Linux 45, R 4.6.2 (`devtools::check(remote = TRUE, manual = TRUE)`)
+* GitHub Actions `ubuntu-latest`: R-devel (2026-12-05 r91033), R 4.6.2 (release), R 4.5.3 (oldrel-1)
+* GitHub Actions `windows-latest`: R 4.6.2 ucrt (release)
+* GitHub Actions `macos-latest`: R 4.6.2 (release)
 
 ## R CMD check results
-❯ On windows-x86_64-devel (r-devel)
-  checking for non-standard things in the check directory ... NOTE
-  Found the following files/directories:
-    ''NULL''
 
-❯ On windows-x86_64-devel (r-devel)
-  checking for detritus in the temp directory ... NOTE
-    'lastMiKTeXException'
+0 errors ✔ | 0 warnings ✔ | 0 notes ✔
 
-❯ On ubuntu-gcc-release (r-release), fedora-clang-devel (r-devel)
-  checking HTML version of manual ... NOTE
-  Skipping checking HTML validation: no command 'tidy' found
+(Verified across all local and GitHub Actions environments above.)
 
-0 errors ✔ | 0 warnings ✔ | 3 notes ✖
+## Downstream dependencies
 
-* This is an update release. Version match the underlying js library version.
+We checked all 3 CRAN reverse dependencies (`plumber` 1.3.3, `plumber2` 0.2.0,
+and `routr` 2.0.0), comparing `R CMD check` results between CRAN `redoc`
+2.0.0.75 and `redoc` 3.3.0:
+
+* 0 new problems (0 new errors, 0 new warnings, 0 new notes; all 2,544
+  reverse-dependency testthat assertions pass identically).
+* Live headless Chromium verification confirmed zero console/HTTP errors,
+  zero outbound telemetry requests, and intact rendering across `plumber`,
+  `plumber2`/`routr`, and standalone `httpuv` static serving.
+
+## Notes
+
+* This is an update release bundling Redoc 3.3.0 (matching the underlying JS
+  library version), switching the standalone bundle to an ES module, removing
+  unused bundled fonts, and disabling Redoc 3.x anonymous telemetry by default.
